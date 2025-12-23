@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+}
+
+.christmas-title {
+  font-family: 'Great Vibes', cursive;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #FFD700;
+  border-radius: 4px;
+}
+
+/* Glowing effects */
+.glow-gold {
+  text-shadow: 0 0 10px #FFD700, 0 0 20px #FFD700, 0 0 30px #FFD700;
+}
+
+.glow-red {
+  text-shadow: 0 0 10px #C41E3A, 0 0 20px #C41E3A, 0 0 30px #C41E3A;
+}
+
+.glow-green {
+  text-shadow: 0 0 10px #228B22, 0 0 20px #228B22, 0 0 30px #228B22;
+}
+
+/* Button styles */
+.btn-christmas {
+  background: linear-gradient(135deg, #C41E3A 0%, #8B0000 100%);
+  border: 2px solid #FFD700;
+  transition: all 0.3s ease;
+}
+
+.btn-christmas:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+}
+
+.btn-christmas:active {
+  transform: scale(0.95);
+}
+
+/* Gift box animation */
+@keyframes gift-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.gift-bounce {
+  animation: gift-bounce 1s ease-in-out infinite;
+}
+
+/* Snow particles */
+.snow {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+/* Number display */
+.number-display {
+  font-size: 8rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8));
+}
+
+/* Webcam overlay */
+.webcam-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 200px;
+  height: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 3px solid #FFD700;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.webcam-container video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+/* Gesture indicator */
+.gesture-indicator {
+  position: fixed;
+  bottom: 180px;
+  right: 20px;
+  padding: 10px 20px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid #FFD700;
+  border-radius: 8px;
+  color: #FFD700;
+  font-size: 14px;
+}
