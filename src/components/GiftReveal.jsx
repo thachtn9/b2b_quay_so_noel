@@ -1,104 +1,118 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from "react";
 
-function GiftReveal({ show, number, onClose }) {
-  const [stage, setStage] = useState('hidden') // hidden, falling, opening, revealed
-  const [displayNumber, setDisplayNumber] = useState(null)
-  const [isRolling, setIsRolling] = useState(false)
-  const [giftPosition, setGiftPosition] = useState({ y: -100, rotation: 0 })
+function GiftReveal({ show, number, hasStar, onClose }) {
+  const [stage, setStage] = useState("hidden"); // hidden, falling, spinning, revealed
+  const [displayNumber, setDisplayNumber] = useState(null);
+  const [giftPosition, setGiftPosition] = useState({ y: -100, rotation: 0 });
+  const [spinRotation, setSpinRotation] = useState(0);
 
   useEffect(() => {
     if (show && number === null) {
-      setStage('falling')
+      setStage("falling");
       // Animate gift falling from top
-      setGiftPosition({ y: -100, rotation: 0 })
-      
-      let startTime = Date.now()
-      const fallDuration = 1200
-      
+      setGiftPosition({ y: -100, rotation: 0 });
+      setSpinRotation(0);
+
+      let startTime = Date.now();
+      const fallDuration = 1200;
+
       const animateFall = () => {
-        const elapsed = Date.now() - startTime
-        const progress = Math.min(elapsed / fallDuration, 1)
-        
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / fallDuration, 1);
+
         // Ease out bounce
         const easeOutBounce = (t) => {
           if (t < 1 / 2.75) {
-            return 7.5625 * t * t
+            return 7.5625 * t * t;
           } else if (t < 2 / 2.75) {
-            return 7.5625 * (t -= 1.5 / 2.75) * t + 0.75
+            return 7.5625 * (t -= 1.5 / 2.75) * t + 0.75;
           } else if (t < 2.5 / 2.75) {
-            return 7.5625 * (t -= 2.25 / 2.75) * t + 0.9375
+            return 7.5625 * (t -= 2.25 / 2.75) * t + 0.9375;
           } else {
-            return 7.5625 * (t -= 2.625 / 2.75) * t + 0.984375
+            return 7.5625 * (t -= 2.625 / 2.75) * t + 0.984375;
           }
-        }
-        
-        const easedY = easeOutBounce(progress)
+        };
+
+        const easedY = easeOutBounce(progress);
         setGiftPosition({
           y: -100 + easedY * 100,
-          rotation: progress * 720
-        })
-        
+          rotation: progress * 720,
+        });
+
         if (progress < 1) {
-          requestAnimationFrame(animateFall)
+          requestAnimationFrame(animateFall);
         }
-      }
-      
-      requestAnimationFrame(animateFall)
+      };
+
+      requestAnimationFrame(animateFall);
     } else if (show && number !== null) {
-      // Start number rolling effect
-      setStage('opening')
-      setIsRolling(true)
-      
-      // Roll numbers for dramatic effect
-      let rollCount = 0
-      const maxRolls = 20
-      const rollInterval = setInterval(() => {
-        setDisplayNumber(Math.floor(Math.random() * 100))
-        rollCount++
-        
-        if (rollCount >= maxRolls) {
-          clearInterval(rollInterval)
-          setDisplayNumber(number)
-          setIsRolling(false)
-          setStage('revealed')
+      // Start spinning animation
+      setStage("spinning");
+      setDisplayNumber(number);
+
+      // Spin the gift box a few times before revealing
+      let startTime = Date.now();
+      const spinDuration = 500; // 1.5 seconds of spinning
+      const totalRotation = 720; // 3 full rotations
+
+      const animateSpin = () => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / spinDuration, 1);
+
+        // Ease out cubic for smooth deceleration
+        const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+        const easedProgress = easeOutCubic(progress);
+
+        setSpinRotation(easedProgress * totalRotation);
+
+        if (progress < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          // Spinning complete, reveal the number
+          setStage("revealed");
         }
-      }, 100)
+      };
 
-      return () => clearInterval(rollInterval)
+      requestAnimationFrame(animateSpin);
     } else {
-      setStage('hidden')
-      setDisplayNumber(null)
-      setGiftPosition({ y: -100, rotation: 0 })
+      setStage("hidden");
+      setDisplayNumber(null);
+      setGiftPosition({ y: -100, rotation: 0 });
+      setSpinRotation(0);
     }
-  }, [show, number])
+  }, [show, number]);
 
-  if (stage === 'hidden') return null
+  // Auto close after 5 seconds when revealed (only if not a lucky star)
+  useEffect(() => {
+    if (stage === "revealed" && !hasStar) {
+      const timer = setTimeout(() => {
+        onClose();
+      }, 4000); // 5 seconds
+
+      return () => clearTimeout(timer);
+    }
+  }, [stage, hasStar, onClose]);
+
+  if (stage === "hidden") return null;
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none">
       {/* Overlay */}
-      <div 
-        className={`absolute inset-0 bg-black/60 transition-opacity duration-500 ${
-          stage === 'revealed' ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      <div className={`absolute inset-0 bg-black/60 transition-opacity duration-500 ${stage === "revealed" ? "opacity-100" : "opacity-0"}`} />
 
       {/* Gift Box */}
-      <div 
+      <div
         className="relative pointer-events-auto"
         style={{
-          transform: `translateY(${giftPosition.y}px) rotate(${giftPosition.rotation}deg)`,
-          transition: stage === 'opening' ? 'transform 0.5s ease' : 'none'
+          transform: `translateY(${giftPosition.y}px) rotate(${stage === "spinning" ? spinRotation : giftPosition.rotation}deg)`,
+          transition: "none",
         }}
       >
         {/* Gift Container */}
-        <div className={`relative transition-all duration-700 ${
-          stage === 'opening' || stage === 'revealed' ? 'scale-150' : 'scale-100'
-        }`}>
-          
-          {/* Gift Box (visible during falling and opening) */}
-          {(stage === 'falling' || stage === 'opening') && (
-            <div className={`relative ${stage === 'opening' ? 'animate-pulse' : 'gift-bounce'}`}>
+        <div className={`relative transition-all duration-700 ${stage === "spinning" || stage === "revealed" ? "scale-150" : "scale-100"}`}>
+          {/* Gift Box (visible during falling and spinning) */}
+          {(stage === "falling" || stage === "spinning") && (
+            <div className={`relative ${stage === "spinning" ? "animate-pulse" : "gift-bounce"}`}>
               {/* Box */}
               <div className="w-32 h-32 bg-gradient-to-br from-red-600 to-red-800 rounded-lg shadow-2xl relative overflow-hidden">
                 {/* Ribbon vertical */}
@@ -126,45 +140,39 @@ function GiftReveal({ show, number, onClose }) {
           )}
 
           {/* Number Reveal */}
-          {(stage === 'opening' || stage === 'revealed') && displayNumber !== null && (
-            <div className={`absolute inset-0 flex items-center justify-center ${
-              stage === 'revealed' ? 'animate-number-reveal' : ''
-            }`}>
-              <div className="text-center">
+          {stage === "revealed" && displayNumber !== null && (
+            <div className="absolute inset-0 flex items-center justify-center animate-number-reveal">
+              <div className="text-center min-w-[400px]">
+                <button onClick={onClose} className="z-10 w-8 h-8 flex items-center justify-center bg-transparent hover:bg-white/20 rounded-full transition-all duration-200 group" title="Đóng (Space)">
+                  <span className="text-white text-xl font-bold group-hover:scale-110 transition-transform">×</span>
+                </button>
+
                 {/* Number */}
-                <div className={`number-display ${isRolling ? 'opacity-70' : 'opacity-100'}`}>
-                  {displayNumber}
-                </div>
-                
+                <div className="number-display">{displayNumber}</div>
+
+                {/* Lucky Star */}
+                {stage === "revealed" && hasStar && (
+                  <div className="mt-2 animate-bounce">
+                    <span className="text-6xl filter drop-shadow-lg">⭐</span>
+                    <div className="text-yellow-300 font-bold text-xl mt-1 animate-pulse">NGÔI SAO MAY MẮN!</div>
+                  </div>
+                )}
+
                 {/* Congratulations text */}
-                {stage === 'revealed' && (
+                {stage === "revealed" && (
                   <div className="mt-4 space-y-2">
-                    <div className="text-3xl font-bold text-white animate-pulse">
-                      🎉 CHÚC MỪNG! 🎉
-                    </div>
-                    <div className="text-xl text-yellow-300">
-                      Số may mắn của bạn
-                    </div>
+                    <div className="text-3xl font-bold text-white animate-pulse">🎉 CHÚC MỪNG! 🎉</div>
+                    <div className="text-xl text-yellow-300">Phần quà của bạn {hasStar && "+ ⭐"}</div>
                   </div>
                 )}
               </div>
             </div>
           )}
         </div>
-
-        {/* Close button */}
-        {stage === 'revealed' && (
-          <button
-            onClick={onClose}
-            className="absolute -bottom-20 left-1/2 -translate-x-1/2 btn-christmas px-8 py-3 rounded-full text-white font-semibold text-lg"
-          >
-            Quay Lại 🔄
-          </button>
-        )}
       </div>
 
       {/* Confetti effect */}
-      {stage === 'revealed' && (
+      {stage === "revealed" && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
           {[...Array(50)].map((_, i) => (
             <div
@@ -180,9 +188,7 @@ function GiftReveal({ show, number, onClose }) {
               <div
                 className="w-3 h-3 rounded-sm"
                 style={{
-                  backgroundColor: ['#FFD700', '#C41E3A', '#228B22', '#FF6B6B', '#FFFFFF'][
-                    Math.floor(Math.random() * 5)
-                  ],
+                  backgroundColor: ["#FFD700", "#C41E3A", "#228B22", "#FF6B6B", "#FFFFFF"][Math.floor(Math.random() * 5)],
                   transform: `rotate(${Math.random() * 360}deg)`,
                 }}
               />
@@ -191,7 +197,7 @@ function GiftReveal({ show, number, onClose }) {
         </div>
       )}
     </div>
-  )
+  );
 }
 
-export default GiftReveal
+export default GiftReveal;
